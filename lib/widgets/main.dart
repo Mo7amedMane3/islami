@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:islami/home.dart';
-import 'package:islami/intro_screen.dart';
+import 'package:islami/screens/home/home.dart';
+import 'package:islami/widgets/intro_screen.dart';
 
 void main() {
   runApp(const MyApp());

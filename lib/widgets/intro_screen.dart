@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:islami/core/app_colors.dart';
 import 'package:islami/core/styles.dart';
-import 'package:islami/home.dart';
+import 'package:islami/screens/home/home.dart';
 
 class IntroScreen extends StatelessWidget {
   static const String routeName ='IntroScreen';
