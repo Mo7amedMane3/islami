@@ -1,13 +1,22 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:islami/core/app_colors.dart';
+import 'package:islami/core/cache_helper.dart';
 import 'package:islami/core/styles.dart';
 import 'package:islami/models/sura_model.dart';
 import 'package:islami/screens/home/sura_details/sura_details.dart';
 import 'package:islami/widgets/sura_item.dart';
 
-class QuranTab extends StatelessWidget {
+class QuranTab extends StatefulWidget {
    QuranTab({super.key});
+
+  @override
+
+  State<QuranTab> createState() => _QuranTabState();
+}
+
+class _QuranTabState extends State<QuranTab> {
   List <String> suraNameAr  = [
     "الفاتحه",
    "البقرة",
@@ -124,6 +133,7 @@ class QuranTab extends StatelessWidget {
    "الفلق",
    "الناس",
    ];
+
    List<String> suraNameEn = [
      "Al-Fatihah",
      "Al-Baqarah",
@@ -240,6 +250,7 @@ class QuranTab extends StatelessWidget {
      "Al-Falaq",
      "An-Nas",
    ];
+
    List<int> versesCount = [
      7,
      286,
@@ -356,8 +367,37 @@ class QuranTab extends StatelessWidget {
      5,
      6,
    ];
+   List <SuraModel> suraListData=[];
+  List <SuraModel> FilterdSuraListData=[];
+   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    creatSuras();
+    FilterdSuraListData=suraListData;
+  }
+   creatSuras(){
+     for(int i=0; i< suraNameEn.length;i++){
+       suraListData.add(SuraModel(nameAr: suraNameAr[i],
+           nameEn: suraNameEn[i],
+           verses: versesCount[i],
+           index: i+1));
+
+     }
+   }
+TextEditingController SearchControler=TextEditingController();
+   filterData(String value){
+     FilterdSuraListData=suraListData.where((element){
+       return element.nameAr.contains(value)||
+       element.nameEn.toLowerCase().contains(value.toLowerCase());
+     },).toList();
+     setState(() {
+
+     });
+   }
   @override
   Widget build(BuildContext context) {
+    List <String>mostRecentlist=CacheHlper.getSurasList()?.reversed.toList()??[];
     return Container(decoration:
     BoxDecoration(
        image: DecorationImage(
@@ -376,6 +416,10 @@ class QuranTab extends StatelessWidget {
             children: [
               SizedBox(height: 192),
               TextField(
+                controller: SearchController(),
+          onChanged: (value){
+                  filterData(value);
+          },
           cursorColor: AppColors.primary,
                   style: AppStyles.large,
 
@@ -396,48 +440,57 @@ class QuranTab extends StatelessWidget {
 
               ),
               SizedBox(height: 20),
-              Text('Most Recently',style: AppStyles.large,),
-              SizedBox(height: 10),
-            Container(height: 160,
-              child: ListView.separated(
-              itemCount: suraNameAr.length,
-              separatorBuilder:(context,index)=> SizedBox(width: 10),
-              scrollDirection: Axis.horizontal,
-                itemBuilder: (context,index){
-                  return Container(
-                    height: 150,
-                    width: 283,
-                    padding: EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                        color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20)
-                    ),
+              if(mostRecentlist.isNotEmpty)...[
+                Text('Most Recently',style: AppStyles.large,),
+                SizedBox(height: 10),
+                Container(height: 160,
+                  child: ListView.separated(
+                      itemCount: mostRecentlist.length,
+                      separatorBuilder:(context,index)=> SizedBox(width: 10),
+                      scrollDirection: Axis.horizontal,
+                      itemBuilder: (context,index){
+                        return Container(
+                          height: 150,
+                          width: 283,
+                          padding: EdgeInsets.all(15),
+                          decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(20)
+                          ),
 
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
+                          child: Row(
                             children: [
-                              Text(suraNameAr[index],style: AppStyles.titelestyle.copyWith(color: Color(0xFF202020),),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+
+                                  children: [
+                                    Text(suraNameAr[int.parse(mostRecentlist[index])],
+                                      style: AppStyles.titelestyle.copyWith
+                                        (color: Color(0xFF202020),),
+                                    ),
+                                    Text(suraNameEn[int.parse(mostRecentlist[index])],
+                                      style: AppStyles.titelestyle.copyWith
+                                        (color: Color(0xFF202020),),
+                                    ),
+                                    Text("${versesCount[int.parse(mostRecentlist[index])]} Verses",
+                                      style: AppStyles.titelestyle.copyWith
+                                        (color: Color(0xFF202020),fontSize: 14),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              Text(suraNameEn[index],style: AppStyles.titelestyle.copyWith(color: Color(0xFF202020),),
-                              ),
-                              Text("${versesCount[index]} Verses",style: AppStyles.titelestyle.copyWith(color: Color(0xFF202020),fontSize: 14),
-                              ),
+                              Expanded(child: Image.asset("assets/images/most_recent.png"))
                             ],
                           ),
-                        ),
-                        Expanded(child: Image.asset("assets/images/most_recent.png"))
-                      ],
-                    ),
-                  );
-                }
+                        );
+                      }
+                  ),
                 ),
-            ),
-              SizedBox(height: 10),
+                SizedBox(height: 10),
+              ],
+
               Text('Sura list',style: AppStyles.large,),
               SizedBox(height: 10),
               Expanded(
@@ -452,23 +505,21 @@ class QuranTab extends StatelessWidget {
 
                   padding: EdgeInsets.zero,
                   itemBuilder: (context,index)=> InkWell(
-                    onTap: (){
-                      Navigator.pushNamed(context, SuraDetails.routeName,
-                        arguments: SuraModel(nameAr: suraNameAr[index],
-                            nameEn: suraNameEn[index],
+                    onTap: () async{
+                   await   CacheHlper.saveSuraslist(index);
+                   setState(() {
 
-                            verses: versesCount[index],
-                            index: index),
+                   });
+
+                      Navigator.pushNamed(context, SuraDetails.routeName,
+                        arguments:FilterdSuraListData[index],
                       );
                     },
                     child: SuraItem(
-                          nameAr: suraNameAr[index],
-                          nameEn: suraNameEn[index],
-                          versesCount: versesCount[index],
-                          index: index+1,
+                          model: FilterdSuraListData[index],
                         ),
                   ),
-                  itemCount: suraNameAr.length,
+                  itemCount: FilterdSuraListData.length,
                 ),
               )
             ],

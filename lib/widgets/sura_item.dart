@@ -1,18 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:islami/core/styles.dart';
+import 'package:islami/models/sura_model.dart';
 
 class SuraItem extends StatelessWidget {
-  String nameAr;
-  String nameEn;
-  int versesCount;
-  int index;
+ SuraModel model;
 
-   SuraItem({super.key,
-    required this.nameAr,
-     required this.nameEn,
-     required this.versesCount,
-     required this.index
+   SuraItem({
+ super.key,
+ required this.model,
+
   });
 
   @override
@@ -23,18 +20,18 @@ class SuraItem extends StatelessWidget {
         alignment: Alignment.center,
         children: [
         Image.asset("assets/images/sura_number.png"),
-        Text("$index",style: AppStyles.large.copyWith(color: Colors.white),)
+        Text("${model.index}",style: AppStyles.large.copyWith(color: Colors.white),)
       ],
     ),
 
-      title:Text(nameEn,style:
+      title:Text(model.nameEn,style:
       AppStyles.bodystyle.copyWith(color: Colors.white)
       ) ,
       subtitle:Text(
-        "$versesCount Verses"
+        "${model.verses }Verses"
         ,style: AppStyles.large.copyWith(color: Colors.white,fontSize: 14),),
       trailing: Text(
-          nameAr,
+         model.nameAr,
           style: AppStyles.titelestyle.copyWith(color: Colors.white)),
     );
   }

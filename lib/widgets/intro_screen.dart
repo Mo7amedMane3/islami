@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:islami/core/app_colors.dart';
+import 'package:islami/core/cache_helper.dart';
 import 'package:islami/core/styles.dart';
 import 'package:islami/screens/home/home.dart';
 
@@ -69,7 +70,9 @@ class IntroScreen extends StatelessWidget {
         showNextButton: true,
         bodyPadding: EdgeInsets.only(top: 266),
         showSkipButton: true,
-        onSkip:() {
+        onSkip:() async{
+         await CacheHlper.saveBool("IntroScreen", true);
+
           Navigator.pushReplacementNamed(context, HomeScreen.routeName);
         },
         skip: Text('Skip',style:AppStyles.bodystyle),
@@ -92,7 +95,8 @@ class IntroScreen extends StatelessWidget {
         next: Text('Next',style:AppStyles.bodystyle),
 
         done:  Text("Done",style:AppStyles.bodystyle),
-        onDone: () {
+        onDone: ()async {
+       await   CacheHlper.saveBool("IntroScreen", true);
           Navigator.pushReplacementNamed(context, HomeScreen.routeName);
         },
       ),

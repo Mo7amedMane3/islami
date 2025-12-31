@@ -78,7 +78,7 @@ int selectedIndex=0;
           taps[selectedIndex
           ],
 
-        Image.asset("assets/images/islami_top.png"),
+        SafeArea(child: Image.asset("assets/images/islami_top.png",height: 150,)),
       ],
       ),
     );
