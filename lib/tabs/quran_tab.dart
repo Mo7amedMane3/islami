@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:islami/core/app_colors.dart';
 import 'package:islami/core/styles.dart';
+import 'package:islami/models/sura_model.dart';
+import 'package:islami/screens/home/sura_details/sura_details.dart';
 import 'package:islami/widgets/sura_item.dart';
 
 class QuranTab extends StatelessWidget {
@@ -449,13 +451,23 @@ class QuranTab extends StatelessWidget {
 
 
                   padding: EdgeInsets.zero,
-                  itemBuilder: (context,index)=>
-                      SuraItem(
-                        nameAr: suraNameAr[index],
-                        nameEn: suraNameEn[index],
-                        versesCount: versesCount[index],
-                        index: index+1,
-                      ),
+                  itemBuilder: (context,index)=> InkWell(
+                    onTap: (){
+                      Navigator.pushNamed(context, SuraDetails.routeName,
+                        arguments: SuraModel(nameAr: suraNameAr[index],
+                            nameEn: suraNameEn[index],
+
+                            verses: versesCount[index],
+                            index: index),
+                      );
+                    },
+                    child: SuraItem(
+                          nameAr: suraNameAr[index],
+                          nameEn: suraNameEn[index],
+                          versesCount: versesCount[index],
+                          index: index+1,
+                        ),
+                  ),
                   itemCount: suraNameAr.length,
                 ),
               )
