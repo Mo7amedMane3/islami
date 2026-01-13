@@ -39,7 +39,7 @@ class _AhadithTabState extends State<AhadithTab> {
                 child: Stack(
                   alignment: Alignment.center,
                  children: [
-                    Image.asset("assets//images/hadeth_bg.png"),
+                    Image.asset("assets/images/hadeth_bg.png"),
                     Column(
 
                       children: [
