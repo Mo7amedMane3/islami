@@ -35,7 +35,7 @@ class _AhadithTabState extends State<AhadithTab> {
           return Builder(
             builder: (BuildContext context) {
               return Padding(
-                padding: const EdgeInsets.only(top: 260),
+                padding: const EdgeInsets.only(top: 250,bottom: 30),
                 child: Stack(
                   alignment: Alignment.center,
                  children: [
