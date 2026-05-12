@@ -1,146 +1,243 @@
 import 'package:flutter/material.dart';
+import 'package:islami/Api/api_manger.dart';
+import 'package:islami/core/app_colors.dart';
+import 'package:islami/tabs/radio_item_widget.dart';
 
-class RadioTab extends StatelessWidget {
+import '../models/RadioRecitersmodel.dart';
+import '../models/radioresponsemodel.dart';
+
+
+
+
+class RadioTab extends StatefulWidget {
   const RadioTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final List<String> radioStations = [
-      'Radio Ibrahim Al-Akdar',
-      'Radio Al-Qaria Yassen',
-      'Radio Ahmed Al-trabulsi',
-      'Addokali Mohammad Alalim',
-    ];
+  State<RadioTab> createState() => _RadioTabState();
+}
 
-    return Stack(
-      children: [
-        // Background
-        Container(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/images/radio_bg.png"),
-              fit: BoxFit.cover,
-              opacity: 0.2,
+class _RadioTabState extends State<RadioTab> {
+  @override
+  Widget build(BuildContext context) {
+    var size=MediaQuery.of(context);
+    return DefaultTabController(
+      length: 2, // عدد الـ Tabs
+      child: Stack(
+        children: [
+          // Background
+          Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage("assets/images/radio_bg.png"),
+                fit: BoxFit.cover,
+                opacity: 0.2,
+              ),
             ),
           ),
-        ),
 
-        Column(
-          children: [
-            const SizedBox(height: 220),
+          Column(
+            children: [
+              const SizedBox(height: 220),
+              const SizedBox(height: 20),
 
-            const SizedBox(height: 20),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 70),
-                  decoration: BoxDecoration(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: TabBar(
+                  indicator: BoxDecoration(
                     color: const Color(0xFFE2BE7F),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
-                    'Radio',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelColor: Colors.black,
+                  unselectedLabelColor: Colors.white,
+                  labelStyle: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  tabs: const [
+                    Tab(text: 'Radio'),
+                    Tab(text: 'Reciters'),
+                  ],
                 ),
-                const SizedBox(width: 70),
-                const Text(
-                  'Reciters',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 20),
-                itemCount: radioStations.length,
-                itemBuilder: (context, index) {
-                  return RadioStationItem(
-                    name: radioStations[index],
-                  );
-                },
               ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    // ✅ Radio Tab
+                    FutureBuilder<RadioResponseModel>(
+                      future: ApiManager.getRadioData(),
+                      builder: (context, snapshot) {
+                        // Loading State
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                            ),
+                          );
+                        }
 
-class RadioStationItem extends StatelessWidget {
-  final String name;
+                        // Error State
+                        else if (snapshot.hasError) {
+                          return Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.error_outline,
+                                  color: Colors.red,
+                                  size: 60,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Error: ${snapshot.error}',
+                                  style: const TextStyle(color: Colors.white),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    // Rebuild to retry
+                                    (context as Element).markNeedsBuild();
+                                  },
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
 
-  const RadioStationItem({
-    super.key,
-    required this.name,
-  });
+                        // Success State
+                        else if (snapshot.hasData && snapshot.data!.radios != null) {
+                          RadioResponseModel data = snapshot.data!;
 
-  @override
-  Widget build(BuildContext context) {
-    bool isPausedItem = name == 'Radio Al-Qaria Yassen';
+                          if (data.radios!.isEmpty) {
+                            return const Center(
+                              child: Text(
+                                'No radios available',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            );
+                          }
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE2BE7F),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Colors.black),
-          ),
-          const SizedBox(height: 15),
+                          return ListView.builder(
+                            itemCount: data.radios!.length,
+                            padding: const EdgeInsets.all(16),
+                            itemBuilder: (context, index) {
+                              return RadioItemWidget(
+                                name: data.radios![index].name ?? "Unknown",
+                                url: data.radios![index].url ?? "",
+                              );
+                            },
+                          );
+                        }
 
-          if (isPausedItem)
-            const Text(
-              '|||ılılıılılılılılılılılılılılılılılılıılılıılılı|ılılı|ılılılı',
-              style: TextStyle(
-                  color: Color(0xFF202020),
-                  fontSize: 24,
-                  letterSpacing: -1.5),
-            ),
+                        // No Data
+                        else {
+                          return const Center(
+                            child: Text(
+                              'No data available',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          );
+                        }
+                      },
+                    ),
 
-          const SizedBox(height: 30),
+                    // ✅ Reciters Tab
+                    FutureBuilder<RadioRecitersModel>(
+                      future: ApiManager.getRadioReciters(),
+                      builder: (context, snapshot) {
+                        // Loading State
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                            ),
+                          );
+                        }
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                icon: Icon(
-                  isPausedItem ? Icons.pause : Icons.play_arrow,
-                  size: 35,
-                  color: const Color(0xFF202020),
+                        // Error State
+                        else if (snapshot.hasError) {
+                          return Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.error_outline,
+                                  color: Colors.red,
+                                  size: 60,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Error: ${snapshot.error}',
+                                  style: const TextStyle(color: Colors.white),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 16),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    (context as Element).markNeedsBuild();
+                                  },
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        // Success State
+                        else if (snapshot.hasData && snapshot.data!.reciters != null) {
+                          RadioRecitersModel data = snapshot.data!;
+
+                          if (data.reciters!.isEmpty) {
+                            return const Center(
+                              child: Text(
+                                'No reciters available',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            );
+                          }
+
+                          return ListView.builder(
+                            itemCount: data.reciters!.length,
+                            padding: const EdgeInsets.all(16),
+                            itemBuilder: (context, index) {
+                              final reciter = data.reciters![index];
+
+                              // Check if moshaf exists
+                              String url = "";
+                              if (reciter.moshaf != null &&
+                                  reciter.moshaf!.isNotEmpty &&
+                                  reciter.moshaf![0].server != null) {
+                                url = "${reciter.moshaf![0].server}112.mp3";
+                              }
+
+                              return RadioItemWidget(
+                                name: reciter.name ?? "Unknown",
+                                url: url,
+                              );
+                            },
+                          );
+                        }
+
+                        // No Data
+                        else {
+                          return const Center(
+                            child: Text(
+                              'No data available',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
                 ),
-                onPressed: () {},
-              ),
-              const SizedBox(width: 20),
-              IconButton(
-                icon: Icon(
-                  isPausedItem ? Icons.volume_off : Icons.volume_up,
-                  size: 35,
-                  color: const Color(0xFF202020),
-                ),
-                onPressed: () {},
               ),
             ],
           ),
@@ -149,4 +246,3 @@ class RadioStationItem extends StatelessWidget {
     );
   }
 }
-
